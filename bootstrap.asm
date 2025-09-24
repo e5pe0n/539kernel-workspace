@@ -12,19 +12,30 @@ start:
     jmp 0900h:0000  ; change `cs` from 07C0h to 0900h and set `ip` to 0
 
 load_kernel_from_disk:
+    mov ax, [curr_sector_to_load]
+    sub ax, 2
+    mov bx, 512d
+    mul bx
+    mov bx, ax  ; memory address
+
     mov ax, 0900h
     mov es, ax  ; set a new data segment memory address
 
     mov ah, 02h ; service number to load sectors
     mov al, 01h ; num of sectors
     mov ch, 0h  ; track number
-    mov cl, 02h ; sector number
+    mov cl, [curr_sector_to_load]; sector number
     mov dh, 0h  ; head number
     mov dl, 80h ; disk type
-    mov bx, 0h  ; memory address
     int 13h ; 13h:02h loads data from disk to memory `es:bx`
 
     jc kernel_load_error
+
+    sub byte [number_of_sectors_to_load], 1
+    add byte [curr_sector_to_load], 1
+    cmp byte [number_of_sectors_to_load], 0
+
+    jne load_kernel_from_disk
 
     ret
 
@@ -66,6 +77,8 @@ printing_finished:
 title_string db 'The Bootloader of 539kernel.', 0
 message_string db 'The kernel is loading...', 0
 load_error_string db 'The kernel cannot be loaded', 0
+number_of_sectors_to_load db 15d
+curr_sector_to_load db 2d
 
 times 510-($-$$) db 0
 dw 0xAA55
