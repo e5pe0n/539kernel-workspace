@@ -16,4 +16,4 @@ typedef struct process {
 // extern int processes_count, curr_pid;
 
 void process_init();
-void process_create(int *, process_t *);
+process_t *process_create(int *);
