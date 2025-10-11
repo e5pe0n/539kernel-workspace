@@ -7,7 +7,7 @@ void wait_drive_until_ready() {
 
   do {
     status = dev_read(BASE_PORT + 7);
-  } while ((status ^ 0x80) == 128);
+  } while (status & 0x80);
 }
 
 void *read_disk_chs(int sector) {

@@ -8,6 +8,8 @@ void strcpy(char *dest, char *src) {
     src++;
     idx++;
   }
+
+  dest[idx] = '\0';
 }
 
 int strcmp(char *str1, char *str2) {

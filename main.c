@@ -1,12 +1,27 @@
+#include "ata.h"
+#include "filesystem.h"
 #include "heap.h"
 #include "paging.h"
 #include "scheduler.h"
 #include "screen.h"
+#include "str.h"
 
 void processA();
 void processB();
 void processC();
 void processD();
+
+void print_fs() {
+  char **files = list_files();
+  for (int currIdx = 0; currIdx < get_files_number(); currIdx++) {
+    print("File: ");
+    print(files[currIdx]);
+    println();
+  }
+
+  print("==");
+  println();
+}
 
 void kernel_main() {
   heap_init();
@@ -14,6 +29,7 @@ void kernel_main() {
   screen_init();
   process_init();
   scheduler_init();
+  filesystem_init();
 
   print("Welcome to 539kernel!");
   println();
@@ -22,10 +38,26 @@ void kernel_main() {
   printi(539);
   println();
 
-  process_create(&processA);
-  process_create(&processB);
-  process_create(&processC);
-  process_create(&processD);
+  char *data = kalloc(512);
+  strcpy(data, "The content of the first file on 539filesystem");
+  create_file("first_file", data);
+
+  char *data2 = kalloc(512);
+  strcpy(data2, "SECOND FILE in 539filesystem");
+  create_file("second_file", data2);
+
+  print_fs();
+
+  print(read_file("first_file"));
+  println();
+
+  print(read_file("second_file"));
+  println();
+
+  // process_create(&processA);
+  // process_create(&processB);
+  // process_create(&processC);
+  // process_create(&processD);
 
   while (1);
 }

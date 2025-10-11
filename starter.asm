@@ -30,10 +30,9 @@ load_gdt:
 
     ret
 
-enter_protected_mode:
-    mov eax, cr0
-    or eax, 1
-    mov cr0, eax
+setup_interrupts:
+    call remap_pic
+    call load_idt
 
     ret
 
@@ -48,9 +47,10 @@ init_video_mode:
 
     ret
 
-setup_interrupts:
-    call remap_pic
-    call load_idt
+enter_protected_mode:
+    mov eax, cr0
+    or eax, 1
+    mov cr0, eax
 
     ret
 
@@ -158,6 +158,7 @@ dev_write_word:
     ret
 
 ; char dev_read(int port)
+;   read 2 bytes (= 1 word)
 dev_read:
     push edx
 
@@ -175,14 +176,15 @@ dev_read:
 start_kernel:
     mov eax, 10h
     mov ds, eax     ; data segment <- 10h
-    mov ss, eax     ; stack segment <- 10h
+    mov ss, eax     ; stack segment <- 10h90000 ; set stack pointer to a safe location
+    mov es, eax ; extra segment <- 0h
 
     mov eax, 0h
-    mov es, eax ; extra segment <- 0h
+    ; mov es, eax ; extra segment <- 0h
     mov fs, eax ; extra segment <- 0h
     mov gs, eax ; extra segment <- 0h
 
-    sti ; set interrupt flag; enable interrupt
+    ; sti ; set interrupt flag; enable interrupt
 
     call kernel_main
 

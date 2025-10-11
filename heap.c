@@ -1,7 +1,5 @@
 #include "heap.h"
 
-unsigned int heap_base;
-
 void heap_init() { heap_base = 0x100000; }
 
 int kalloc(int bytes) {

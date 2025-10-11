@@ -11,9 +11,8 @@ typedef struct process {
   int *base_address;
 } process_t;
 
-// extern process_t *processes[15];
-
-// extern int processes_count, curr_pid;
+process_t *processes[15];
+int processes_count, curr_pid;
 
 void process_init();
 process_t *process_create(int *);

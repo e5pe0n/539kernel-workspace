@@ -223,15 +223,13 @@ irq_basic:
     call interrupt_handler
 
     mov al, 0x20
-    ; out 0x20, al    ; end of interrupt (EOI) PIC command
     out 0x20, al    ; end of interrupt (EOI) PIC command
 
     cmp byte [esp], 40d
     jnge irq_basic_end
 
-    ; mov al, 0xa0
-    ; out 0x20, al    ; perhaps `out 0xa0, al`?
-    out 0xa0, al
+    mov al, 0xa0
+    out 0x20, al    ; perhaps `out 0xa0, al`?
 
     irq_basic_end:
         pop eax
