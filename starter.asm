@@ -7,6 +7,9 @@ extern page_directory
 
 global load_page_directory
 global enable_paging
+global dev_write
+global dev_write_word
+global dev_read
 
 start:
     mov ax, cs
@@ -110,6 +113,62 @@ enable_paging:
     mov eax, cr0
     or eax, 80000000h
     mov cr0, eax
+
+    ret
+
+; void dev_write(int port, int cmd)
+dev_write:
+    push edx
+    push eax
+
+    xor edx, edx
+    xor eax, eax
+
+    ; cmd                           : esp + 16
+    ; port                          : esp + 12
+    ; return address from dev_write : esp + 8
+    ; pushed edx value              : esp + 4
+    ; pushed eax value              : esp
+    mov dx, [esp + 12]  ; port
+    mov al, [esp + 16]  ; cmd (1 byte)
+
+    out dx, al
+
+    pop eax
+    pop edx
+
+    ret
+
+; void dev_write_word(int port, int cmd)
+dev_write_word:
+    push edx
+    push eax
+
+    xor edx, edx
+    xor eax, eax
+
+    mov dx, [esp + 12]
+    mov ax, [esp + 16]  ; cmd (2 bytes)
+
+    out dx, ax
+
+    pop eax
+    pop edx
+
+    ret
+
+; char dev_read(int port)
+dev_read:
+    push edx
+
+    xor edx, edx
+    xor eax, eax
+
+    mov dx, [esp + 8]
+
+    in ax, dx
+
+    pop edx
 
     ret
 
