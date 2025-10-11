@@ -158,6 +158,7 @@ dev_write_word:
     ret
 
 ; char dev_read(int port)
+;   read 2 bytes (= 1 word)
 dev_read:
     push edx
 
